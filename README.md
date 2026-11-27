@@ -17,6 +17,13 @@ Relational database project for a fictional restaurant: menu and dishes, ingredi
 ## Project
 
 ### 1. Data model
+<p align="center">
+  <img src="diagrams/erd_logical.png" alt="Logical model" width="800">
+</p>
+
+<p align="center">
+  <img src="diagrams/erd_relational.png" alt="Relational model" width="800">
+</p>
 
 ### 2. Schema & Files
 
