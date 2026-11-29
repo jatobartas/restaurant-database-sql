@@ -17,15 +17,22 @@ All tables and columns are named in Polish because the course was taught in Poli
 - [Project](#project)
   - [1. Data model](#1-data-model)
   - [2. Schema & Files](#2-schema--files)
-  - [3. Data](#3-data)
-  - [4. Use cases](#4-use-cases)
+  - [3. Use cases](#3-use-cases)
+- [Project limitations](#project-limitations)
 - [How to run](#how-to-run)
 - [Tools](#tools)
+- [Data](#data)
 - [Author](#author)
   
 ## Project
+This part of the project describes how the database is built and what it can be used for. It starts with the data model, where the tables and the connections between them are shown on two diagrams and explained one by one. Then the SQL files and the structure of every table are described, and the last part presents 10 views that answer simple business questions about the restaurant.
+
 ### 1. Data model
+The data model was designed in Oracle SQL Developer Data Modeler in two steps. First the logical model was created to show what the restaurant needs to store and how the entities are connected. Then it was converted into the relational model, which shows the actual tables with columns, data types and keys, and from which the SQL code was generated. Because all names in the project are in Polish, the section starts with translations, then shows both diagrams and ends with an explanation of every relationship.
+
 #### Translations
+The logical model uses singular names of entities while the SQL tables mostly use plural ones, so the table below connects both of them with their English equivalents.
+
 <div align="center">
 
 | Entity in the logical model | Table in SQL | English |
@@ -65,7 +72,7 @@ The relational model is generated from the logical model. It shows the actual ta
 - `*` – `NOT NULL` column.
 
 #### Relationships
-
+The table below explains all 10 relationships from the diagrams - what type they are (1:1, 1:N, N:1 or N:M) and why they were designed this way.
 
 <div align="center">
 
@@ -85,6 +92,7 @@ The relational model is generated from the logical model. It shows the actual ta
 </div>
 
 ### 2. Schema & Files
+The SQL code is split into separate files that have to be run in a good order. The base file was very unstructured so it had to be splited in 3 files. They are presented below.
 
 <div align="center">
 
@@ -97,11 +105,21 @@ The relational model is generated from the logical model. It shows the actual ta
 
 </div>
 
-### 3. Data
+### 3. Use cases
+A use case is a question that someone working in the restaurant (for example the manager) could ask the database, like how much was paid by card and how much in cash. Every use case is saved as a view - a stored query that can be used like a table, so the result can be displayed with a simple `SELECT` without rewriting the whole query. The views were written to cover the SQL techniques required in the course: grouping, sorting, joins, subqueries and single-row and group functions. Each one is presented with its code and a short explanation of how it works.
 
-All data is fictional, including names, phone numbers and PESEL numbers.
+## Project limitations
 
-### 4. Use cases
+This was my first database project. Looking at it today, these are the things I would design differently:
+
+- **Prices are stored as text** (`cena VARCHAR2(20)`). `AVG` and `SUM` still work because Oracle converts the text to numbers automatically, but `ORDER BY`, `MAX`, `MIN` and `>` compare the values as text, character by character. The results are correct here only because all prices have two digits; for example `'100'` would be treated as smaller than `'20'`. The column should be `NUMBER(6,2)`.
+- **Date and time are stored separately**, and the time is text (`godzina VARCHAR2`). A single `DATE` or `TIMESTAMP` column would make it possible to sort and filter by exact time.
+- **`perspektywa_3` joins tables by date**, not by keys. It returns correct rows only because every date appears once in the sample data. With two bills on the same day, rows would be duplicated. The joins should use the foreign keys (`płatności.rachunki_id_rachunku = rachunki.id_rachunku`, etc.).
+- **Redundant columns.** `RELATION_1` is not filled with data; instead the customer is stored in plain `id_klienta` columns in `REZERWACJE` and `RACHUNKI`, which are not foreign keys, so the database does not check that the customer exists. `PŁATNOŚCI.id_rachunku_1` duplicates `rachunki_id_rachunku`.
+- **Direction of the Table – Bill relationship.** The table points to the bill, so every table must have exactly one bill in its whole history. It would be more realistic if the bill pointed to the table (one table – many bills over time).
+- **The ingredient belongs to only one dish**, so the same ingredient (e.g. potatoes) has to be added again for every dish. A junction table between dishes and ingredients (N:M) would solve this.
+- **Sample data is only illustrative** and not fully consistent, e.g. some reservations are for more people than the table has seats.
+- **Polish characters in table and column names** (e.g. `PŁATNOŚCI`) work in Oracle with a Unicode character set, but they are harder to type and may cause problems in other tools. ASCII names would be safer.
 
 ## How to run
 1. Open FreeSQL (freesql.com) or any Oracle Database.
@@ -109,6 +127,10 @@ All data is fictional, including names, phone numbers and PESEL numbers.
 
 ## Tools
 - Oracle SQL Developer & Data Modeler
+
+## Data
+
+All data is fictional, including names, phone numbers and PESEL numbers.
 
 ## Author
 Bartosz Malinowski
