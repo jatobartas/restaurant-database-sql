@@ -21,7 +21,6 @@ All tables and columns are named in Polish because the course was taught in Poli
 - [Project limitations](#project-limitations)
 - [How to run](#how-to-run)
 - [Tools](#tools)
-- [Data](#data)
 - [Author](#author)
   
 ## Project
@@ -105,8 +104,49 @@ The SQL code is split into separate files that have to be run in a good order. T
 
 </div>
 
+All data is fictional, including names, phone numbers and PESEL numbers.
+
 ### 3. Use cases
 A use case is a question that someone working in the restaurant (for example the manager) could ask the database, like how much was paid by card and how much in cash. Every use case is saved as a view - a stored query that can be used like a table, so the result can be displayed with a simple `SELECT` without rewriting the whole query. The views were written to cover the SQL techniques required in the course: grouping, sorting, joins, subqueries and single-row and group functions. Each one is presented with its code and a short explanation of how it works.
+
+<div align="center">
+
+| View | Question | SQL technique |
+|:---|:---|:---|
+| `perspektywa_1` | How much was paid with each payment method? | `GROUP BY`, `SUM` |
+| `perspektywa_2` | What dishes are on the menu, from the cheapest? | `ORDER BY` |
+| `perspektywa_3` | Payment, bill, reservation and table details in one place | `JOIN` of 4 tables |
+| `perspektywa_4` | Which dishes are more expensive than fries? | Subquery |
+| `perspektywa_5` | Which dishes are more expensive than the average dish? | Subquery with `AVG` |
+| `perspektywa_6` | Which bills were issued before the end of 2024? | `TO_CHAR`, `TO_DATE` |
+| `perspektywa_7` | What are the highest, lowest and average dish prices? | `MAX`, `MIN`, `AVG`, `SUM` |
+| `perspektywa_8` | Customer phone numbers, with 0 if a number is missing | `NVL` |
+| `perspektywa_9` | Reservation statuses written in one format | `UPPER` |
+| `perspektywa_10` | What is the average payment amount? | `ROUND`, `AVG` |
+
+</div>
+
+#### Example 1 - payments by payment method
+
+```sql
+SELECT METODA_PŁATNOŚCI, SUM(KWOTA) AS SUMA_KWOTA
+FROM PŁATNOŚCI
+GROUP BY METODA_PŁATNOŚCI;
+```
+
+`GROUP BY` puts all payments with the same method (card or cash) into one group and `SUM` adds up the amounts in each group. The result has one row per payment method, so it shows how much money the restaurant received by card and how much in cash.
+
+#### Example 2 - dishes more expensive than fries
+
+```sql
+SELECT NAZWA_DANIA
+FROM DANIE
+WHERE CENA > (SELECT CENA
+              FROM DANIE
+              WHERE ID_DANIA = 5);
+```
+
+The inner query returns the price of fries (dish with ID 5), and the outer query returns all dishes with a higher price. The subquery doesn't depend on the outer query, so it is calculated only once.
 
 ## Project limitations
 
@@ -127,10 +167,6 @@ This was my first database project. Looking at it today, these are the things I 
 
 ## Tools
 - Oracle SQL Developer & Data Modeler
-
-## Data
-
-All data is fictional, including names, phone numbers and PESEL numbers.
 
 ## Author
 Bartosz Malinowski
