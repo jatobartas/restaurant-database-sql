@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Relational database project for a fictional restaurant: menu and dishes, ingredients and suppliers, staff, customers, table reservations, bills and payments. The project was conducted in 3 person groups at my university - Poznań University of Economics and Business. It was created during my last year of Bachelor's course in 2024, but uploaded to GitHub in 2026 with small corections. The first version was made as a final project for my Data Bases classes. Though the project was supposed to be a group project, resposibility of its development fell mostly on me. I designed most of the data model and wrote most of the SQL queries.
+Relational database project for a fictional restaurant: menu and dishes, ingredients and suppliers, staff, customers, table reservations, bills and payments. The project was conducted in 3 person group at my university - Poznań University of Economics and Business. It was created during my last year of Bachelor's course in 2024, but uploaded to GitHub in 2026 with small corections. The project was conducted as final assignment for my Data Bases classes. Though it was supposed to be a group project, resposibility of it's development fell mostly on me. I designed most of the data model and wrote most of the SQL queries. The majority of help that I got was with filling the tables with sample data. Here below you can see the whole descripiton of the project.
 
 My project includes:
 - a logical and a relational data model (Entity Relationship Diagrams made in Oracle SQL Developer Data Modeler),
