@@ -2,7 +2,7 @@ CREATE TABLE danie (
     id_dania     NUMBER NOT NULL,
     nazwa_dania  VARCHAR2(20),
     opis         VARCHAR2(20),
-    cena         VARCHAR2(20),
+    cena         NUMBER(6,2),
     dostępność   VARCHAR2(20),
     produkty     VARCHAR2(20),
     menu_id_menu NUMBER
