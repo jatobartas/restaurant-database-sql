@@ -305,11 +305,11 @@ FROM PŁATNOŚCI;
 ```
 ## Project limitations
 
-This was my first database project
+This was my first database project so I made some mistakes regarding the database. These below are the one's that I would do differently when creating a new database project:
 - **The ingredient belongs to only one dish** - Right now the ingridient belongs to only one dish (N:1). So the same ingredient, in this form of data base, would had been added again for every dish. A junction table like `Relation_1` between dishes and ingredients (N:M) would probably solve this
-- **Prices are stored as text**  - Cena is now VARCHAR2(20). `AVG` and `SUM` still work because Oracle converts the text to numbers automatically. When it comes to `ORDER BY`, `MAX`, `MIN` and `>` - they compare the values as text. The results are correct here only because all prices have two digits. For example 100 would be treated as smaller than 20, so the column should be of type NUMBER(6,2) with 6 possible digits before the decimal point and 2 after it.
 - **Direction of the Table – Bill relationship.** The table points to the bill, so every table must have exactly one bill in its whole history. It would be more realistic if the bill pointed to the table (one table – many bills over time).
-
+- **CORRECTED**  Prices are stored as text - Cena is now VARCHAR2(20). `AVG` and `SUM` still work because Oracle converts the text to numbers automatically. When it comes to `ORDER BY`, `MAX`, `MIN` and `>` - they compare the values as text. The results are correct here only because all prices have two digits. For example 100 would be treated as smaller than 20, so the column should be of type NUMBER(6,2) with 6 possible digits before the decimal point and 2 after it.
+- **CORRECTED** The view `perspektywa_3` joins tables by date - not by keys. It returns correct rows only because every date appears once in the sample data. With two bills on the same day, rows would be duplicated. The joins should use the foreign keys (`płatności.rachunki_id_rachunku = rachunki.id_rachunku`).
 
 ## How to run
 1. Open FreeSQL (freesql.com) or any Oracle Database.
