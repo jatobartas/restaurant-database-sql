@@ -219,8 +219,8 @@ Every use case is saved as a view - a stored query that can be used like a table
 | `perspektywa_1` | How much was in summary paid by each method of payment | `GROUP BY`, `SUM` |
 | `perspektywa_2` | Dishes in order of their price and with their availability | `ORDER BY` |
 | `perspektywa_3` | Tables (number and id), their reservations (with number of people), and the amount paid by cash/card | `JOIN` |
-| `perspektywa_4` | Dishes that are more expensive then the price of dish with ID = 5 (fries) | Subquery |
-| `perspektywa_5` | Dishes that are more expensive then average price of the dishes | Subquery with `AVG` |
+| `perspektywa_4` | Dishes that are more expensive than the price of dish with ID = 5 (fries) | Subquery |
+| `perspektywa_5` | Dishes that are more expensive than average price of the dishes | Subquery with `AVG` |
 | `perspektywa_6` | Customers who ordered before 2024/12/31, and their receipt ID. Date in specific format | `TO_CHAR`, `TO_DATE` |
 | `perspektywa_7` | Highest, lowest, average prices of dishes and their sum | `MAX`, `MIN`, `AVG`, `SUM` |
 | `perspektywa_8` | Customers' phone numbers. If the number is missing it is replaced with 0 | `NVL` |
@@ -260,7 +260,7 @@ JOIN STOLIKI s
 JOIN REZERWACJE re
     ON (re.STOLIKI_ID_STOLIKA = s.ID_STOLIKA);
 ```
-#### Perspektywa/View 4 - Dishes that are more expensive then the price of dish with ID = 5 (subquery)
+#### Perspektywa/View 4 - Dishes that are more expensive than the price of dish with ID = 5 (subquery)
 
 ```sql
 CREATE VIEW perspektywa_4 AS
@@ -270,7 +270,7 @@ WHERE CENA >(SELECT CENA
             FROM DANIE
             WHERE ID_DANIA = 5);
 ```
-#### Perspektywa/View 5 - Dishes that are more expensive then average price of the dishes (subquery, AVG)
+#### Perspektywa/View 5 - Dishes that are more expensive than average price of the dishes (subquery, AVG)
 
 ```sql
 CREATE VIEW perspektywa_5 AS
@@ -321,8 +321,8 @@ FROM PŁATNOŚCI;
 This was my first database project so I made some mistakes regarding the database. These below are the ones that I would do differently when creating a new database project:
 - **The ingredient belongs to only one dish** - Right now the ingredient belongs to only one dish (N:1). So the same ingredient, in this form of data base, would have been added again for every dish. A junction table like `Relation_1` between dishes and ingredients (N:M) would probably solve this
 - **Direction of the Table – Bill relationship.** The table points to the bill, so every table must have exactly one bill in its whole history. It would be more realistic if the bill pointed to the table (one table – many bills over time).
-- **CORRECTED**  Prices were stored as text - Cena is now VARCHAR2(20). `AVG` and `SUM` still work because Oracle converts the text to numbers automatically. When it comes to `ORDER BY`, `MAX`, `MIN` and `>` - they compare the values as text. The results are correct here only because all prices have two digits. For example 100 would be treated as smaller than 20, so the column should be of type NUMBER(6,2) with 4 possible digits before the decimal point and 2 after it.
-- **CORRECTED** The view `perspektywa_3` joined the tables by date - not by keys. It returns correct rows only because every date appears once in the sample data. With two bills on the same day, rows would be duplicated. The joins should use the foreign keys (`płatności.rachunki_id_rachunku = rachunki.id_rachunku`).
+- **CORRECTED - Prices were stored as text** Cena is now VARCHAR2(20). `AVG` and `SUM` still work because Oracle converts the text to numbers automatically. When it comes to `ORDER BY`, `MAX`, `MIN` and `>` - they compare the values as text. The results are correct here only because all prices have two digits. For example 100 would be treated as smaller than 20, so the column should be of type NUMBER(6,2) with 4 possible digits before the decimal point and 2 after it.
+- **CORRECTED - The view `perspektywa_3` joined the tables by date - not by keys.**  It returns correct rows only because every date appears once in the sample data. With two bills on the same day, rows would be duplicated. The joins should use the foreign keys (`płatności.rachunki_id_rachunku = rachunki.id_rachunku`).
 
 ## How to run
 1. Open FreeSQL (freesql.com) or any Oracle Database.
