@@ -238,14 +238,14 @@ ORDER BY CENA ASC;
 
 ```sql
 CREATE OR REPLACE VIEW perspektywa_3 AS
-SELECT p.KWOTA, p.METODA_PŁATNOŚCI,r.status,r.id_klienta, re.ilość_osób,re.stoliki_id_stolika as id_stolika, s.NUMER_STOLIKA
-FROM PłATNOŚCI p
+SELECT p.KWOTA, p.METODA_PŁATNOŚCI, r.STATUS, r.ID_KLIENTA, re.ILOŚĆ_OSÓB, s.ID_STOLIKA, s.NUMER_STOLIKA
+FROM PŁATNOŚCI p
 JOIN RACHUNKI r
-ON(p.DATA_PŁATNOŚCI = r.DATA_ZAMÓWIENIA)
-    JOIN REZERWACJE re
-ON(p.DATA_PŁATNOŚCI = re.DATA_REZERWACJI)
-    JOIN STOLIKI s
-ON(re.STOLIKI_ID_STOLIKA = s.ID_STOLIKA);
+  ON (p.RACHUNKI_ID_RACHUNKU = r.ID_RACHUNKU)
+JOIN STOLIKI s
+  ON (s.RACHUNKI_ID_RACHUNKU = r.ID_RACHUNKU)
+JOIN REZERWACJE re
+    ON (re.STOLIKI_ID_STOLIKA = s.ID_STOLIKA);
 ```
 #### Perspektywa/View 4 - Dishes that are more expensive then the price of dish with ID = 5 (subquery)
 
@@ -308,7 +308,6 @@ FROM PŁATNOŚCI;
 This was my first database project
 - **The ingredient belongs to only one dish** - Right now the ingridient belongs to only one dish (N:1). So the same ingredient, in this form of data base, would had been added again for every dish. A junction table like `Relation_1` between dishes and ingredients (N:M) would probably solve this
 - **Prices are stored as text**  - Cena is now VARCHAR2(20). `AVG` and `SUM` still work because Oracle converts the text to numbers automatically. When it comes to `ORDER BY`, `MAX`, `MIN` and `>` - they compare the values as text. The results are correct here only because all prices have two digits. For example 100 would be treated as smaller than 20, so the column should be of type NUMBER(6,2) with 6 possible digits before the decimal point and 2 after it.
-- **`perspektywa_3` joins tables by date** - Right now it doesn't join the tables by the foreign key. It joins them by date (and there potentially could be many rows with the same date. It returns correct rows only because every date appears once in the sample data. The joins should use the foreign keys (`płatności.rachunki_id_rachunku = rachunki.id_rachunku`).
 - **Direction of the Table – Bill relationship.** The table points to the bill, so every table must have exactly one bill in its whole history. It would be more realistic if the bill pointed to the table (one table – many bills over time).
 
 
