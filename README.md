@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Relational database project for a fictional restaurant: menu and dishes, ingredients and suppliers, staff, customers, table reservations, bills and payments. The project was conducted in 3 person group at my university - Poznań University of Economics and Business. It was created during my last year of Bachelor's course in 2024, but uploaded to GitHub in 2026 with small corections. The project was conducted as final assignment for my Data Bases classes. Though it was supposed to be a group project, resposibility of it's development fell mostly on me. I designed most of the data model and wrote most of the SQL queries. The majority of help that I got was with filling the tables with sample data. Here below you can see the whole descripiton of the project.
+Relational database project for a fictional restaurant: menu and dishes, ingredients and suppliers, staff, customers, table reservations, bills and payments. The project was conducted in 3 person group at my university - Poznań University of Economics and Business. It was created during my last year of Bachelor's course in 2024, but uploaded to GitHub in 2026 with small corrections. The project was conducted as final assignment for my Data Bases classes. Though it was supposed to be a group project, responsibility of its development fell mostly on me. I designed most of the data model and wrote most of the SQL queries. The majority of help that I got was with filling the tables with sample data. Here below you can see the whole description of the project.
 
 My project includes:
 - a logical and a relational data model (Entity Relationship Diagrams made in Oracle SQL Developer Data Modeler),
@@ -67,6 +67,19 @@ The logical model shows entities, their attributes and the relationships between
   <img src="diagrams/erd_relational.png" alt="Relational model" width="800">
 </p>
 
+The relational model is generated from the logical model and shows the actual tables with data types and keys. The symbols next to the columns mean:
+
+<div align="center">
+
+| Symbol | Meaning |
+|:---:|:---|
+| `P` | Primary key |
+| `F` | Foreign key |
+| `PF` | Column that is both part of the primary key and a foreign key |
+| `*` | Mandatory column (`NOT NULL`) |
+
+</div>
+
 #### Relationships
 The table below explains all 10 relationships from the diagrams - what type they are (1:1, 1:N, N:1 or N:M) and why they were designed this way.
 
@@ -74,13 +87,13 @@ The table below explains all 10 relationships from the diagrams - what type they
 
 | # | Relationship | Type | Description |
 |:---:|:---|:---:|:---|
-| 1 | Customer – Reservation | N:M | One customer can make multiple reservations but one reservation is assigned only to one customer |
+| 1 | Customer – Reservation | N:M | One customer can make multiple reservations and the reservation is assigned to multiple customers |
 | 2 | Reservation – Table | N:1 | A table can have many reservations at different times, but one reservation is for only one table. |
-| 3 | Table – Bill | 1:1 | Every served table must be assigned to only one bill and one bill can me assigned to only one table |
+| 3 | Table – Bill | 1:1 | Every served table must be assigned to only one bill and one bill can be assigned to only one table |
 | 4 | Bill – Payment | 1:1 | One payment must belong to one bill, while a bill may not have a payment yet (unpaid). |
 | 5 | Employee – Bill | 1:N | An employee issues many bills, and each bill has exactly one issuer. |
 | 6 | Manager – Employee | 1:N | The manager has many subordinates, and an employee has only one manager. The manager is a separate entity and not a common employee|
-| 7 | Manager – Supplier | 1:N | The manager receives the supplies from multiple supploers, and each supplier has one contact person (the manager). |
+| 7 | Manager – Supplier | 1:N | The manager receives the supplies from multiple suppliers, and each supplier has one contact person (the manager). |
 | 8 | Supplier – Ingredient | 1:N | A supplier delivers many ingredients, and each ingredient has only one supplier. |
 | 9 | Ingredient – Dish | N:1 | One dish has many ingredients, and an ingredient is assigned to one dish. |
 | 10 | Dish – Menu | N:1 | One menu has many dishes, and a dish belongs to one menu. |
@@ -88,7 +101,7 @@ The table below explains all 10 relationships from the diagrams - what type they
 </div>
 
 ### 2. Schema & Files
-The SQL code is split into separate files that have to be run in a good order. The base file was very unstructured so it had to be splited in 3 files (the 4th one is the original version of the project before structurizing. They are presented below.
+The SQL code is split into separate files that have to be run in a good order. The base file was very unstructured so it had to be split in 3 files (the 4th one is the original version of the project before structurizing). They are presented below.
 
 <div align="center">
 
@@ -111,7 +124,7 @@ CREATE TABLE danie (
     id_dania     NUMBER NOT NULL,
     nazwa_dania  VARCHAR2(20),
     opis         VARCHAR2(20),
-    cena         VARCHAR2(20),
+    cena         NUMBER(6,2),
     dostępność   VARCHAR2(20),
     produkty     VARCHAR2(20),
     menu_id_menu NUMBER
@@ -145,7 +158,7 @@ CREATE UNIQUE INDEX płatności__idx ON
 - The same is done for tables and bills in `STOLIKI`.
 
 ### 4. Inserting the data into the tables - 02_data.sql
-The second file 02_data.sql presents filling the data into the tables. Two tables required sequences so at the beginning of the file they were created. In some cases a change of data type was required so it was also done. This section will show how do squences work and how 2 example tables where filled with data.
+The second file 02_data.sql presents filling the data into the tables. Two tables required sequences so at the beginning of the file they were created. In some cases a change of data type was required so it was also done. This section will show how do sequences work and how 2 example tables were filled with data.
 
 #### Sequences
 ```sql
@@ -176,7 +189,7 @@ The first one gives the car a sequence called `id_samochodu_seq`.
 - `MAXVALUE 50` ensures that the maximum number is 50 and `NOCYCLE` means that after reaching 50 the numbers won't be repeated and there's gonna be an error.
 - `NOCACHE` means that Oracle doesn't prepare numbers in memory in advance.
 
-The second sequence works very similar but instead of starting from 1, it starts numering from 22.
+The second sequence works very similar but instead of starting from 1, it starts numbering from 22.
 #### Filling the data (2 examples of table suppliers)
 
 ```sql
@@ -305,11 +318,11 @@ FROM PŁATNOŚCI;
 ```
 ## Project limitations
 
-This was my first database project so I made some mistakes regarding the database. These below are the one's that I would do differently when creating a new database project:
-- **The ingredient belongs to only one dish** - Right now the ingridient belongs to only one dish (N:1). So the same ingredient, in this form of data base, would had been added again for every dish. A junction table like `Relation_1` between dishes and ingredients (N:M) would probably solve this
+This was my first database project so I made some mistakes regarding the database. These below are the ones that I would do differently when creating a new database project:
+- **The ingredient belongs to only one dish** - Right now the ingredient belongs to only one dish (N:1). So the same ingredient, in this form of data base, would have been added again for every dish. A junction table like `Relation_1` between dishes and ingredients (N:M) would probably solve this
 - **Direction of the Table – Bill relationship.** The table points to the bill, so every table must have exactly one bill in its whole history. It would be more realistic if the bill pointed to the table (one table – many bills over time).
-- **CORRECTED**  Prices are stored as text - Cena is now VARCHAR2(20). `AVG` and `SUM` still work because Oracle converts the text to numbers automatically. When it comes to `ORDER BY`, `MAX`, `MIN` and `>` - they compare the values as text. The results are correct here only because all prices have two digits. For example 100 would be treated as smaller than 20, so the column should be of type NUMBER(6,2) with 6 possible digits before the decimal point and 2 after it.
-- **CORRECTED** The view `perspektywa_3` joins tables by date - not by keys. It returns correct rows only because every date appears once in the sample data. With two bills on the same day, rows would be duplicated. The joins should use the foreign keys (`płatności.rachunki_id_rachunku = rachunki.id_rachunku`).
+- **CORRECTED**  Prices were stored as text - Cena is now VARCHAR2(20). `AVG` and `SUM` still work because Oracle converts the text to numbers automatically. When it comes to `ORDER BY`, `MAX`, `MIN` and `>` - they compare the values as text. The results are correct here only because all prices have two digits. For example 100 would be treated as smaller than 20, so the column should be of type NUMBER(6,2) with 4 possible digits before the decimal point and 2 after it.
+- **CORRECTED** The view `perspektywa_3` joined the tables by date - not by keys. It returns correct rows only because every date appears once in the sample data. With two bills on the same day, rows would be duplicated. The joins should use the foreign keys (`płatności.rachunki_id_rachunku = rachunki.id_rachunku`).
 
 ## How to run
 1. Open FreeSQL (freesql.com) or any Oracle Database.
