@@ -107,47 +107,112 @@ The SQL code is split into separate files that have to be run in a good order. T
 All data is fictional, including names, phone numbers and PESEL numbers.
 
 ### 3. Use cases
-A use case is a question that someone working in the restaurant (for example the manager) could ask the database, like how much was paid by card and how much in cash. Every use case is saved as a view - a stored query that can be used like a table, so the result can be displayed with a simple `SELECT` without rewriting the whole query. The views were written to cover the SQL techniques required in the course: grouping, sorting, joins, subqueries and single-row and group functions. Each one is presented with its code and a short explanation of how it works.
+Every use case is saved as a view - a stored query that can be used like a table, so the result can be displayed with a simple `SELECT` without rewriting the whole query. The views were written to cover the SQL techniques required in the course: grouping, sorting, joins, subqueries and single-row and group functions.
 
 <div align="center">
 
 | View | Question | SQL technique |
 |:---|:---|:---|
-| `perspektywa_1` | How much was paid with each payment method? | `GROUP BY`, `SUM` |
-| `perspektywa_2` | What dishes are on the menu, from the cheapest? | `ORDER BY` |
-| `perspektywa_3` | Payment, bill, reservation and table details in one place | `JOIN` of 4 tables |
-| `perspektywa_4` | Which dishes are more expensive than fries? | Subquery |
-| `perspektywa_5` | Which dishes are more expensive than the average dish? | Subquery with `AVG` |
-| `perspektywa_6` | Which bills were issued before the end of 2024? | `TO_CHAR`, `TO_DATE` |
-| `perspektywa_7` | What are the highest, lowest and average dish prices? | `MAX`, `MIN`, `AVG`, `SUM` |
-| `perspektywa_8` | Customer phone numbers, with 0 if a number is missing | `NVL` |
-| `perspektywa_9` | Reservation statuses written in one format | `UPPER` |
-| `perspektywa_10` | What is the average payment amount? | `ROUND`, `AVG` |
+| `perspektywa_1` | How much was in summary paid by each method of payment | `GROUP BY`, `SUM` |
+| `perspektywa_2` | Dishes in order of their price and with their availability | `ORDER BY` |
+| `perspektywa_3` | Tables (number and id), their reservations (with number of people), and the amount paid by cash/card | `JOIN` |
+| `perspektywa_4` | Dishes that are more expensive then the price of dish with ID = 5 (fries) | Subquery |
+| `perspektywa_5` | Dishes that are more expensive then average price of the dishes | Subquery with `AVG` |
+| `perspektywa_6` | Customers who ordered before 2024/12/31, and their receipt ID. Date in specific format | `TO_CHAR`, `TO_DATE` |
+| `perspektywa_7` | Highest, lowest, average prices of dishes and their sum | `MAX`, `MIN`, `AVG`, `SUM` |
+| `perspektywa_8` | Customers' phone numbers. If the number is missing it is replaced with 0 | `NVL` |
+| `perspektywa_9` | Status of reservations written in CAPS LOCK | `UPPER` |
+| `perspektywa_10` | Average payment amount | `ROUND`, `AVG` |
 
 </div>
 
-#### Example 1 - payments by payment method
+#### Perspektywa/View 1 - How much was in summary paid by each method of payment (GROUP BY, SUM)
 
 ```sql
+CREATE VIEW perspektywa_1 AS
 SELECT METODA_PŁATNOŚCI, SUM(KWOTA) AS SUMA_KWOTA
 FROM PŁATNOŚCI
 GROUP BY METODA_PŁATNOŚCI;
 ```
 
-`GROUP BY` puts all payments with the same method (card or cash) into one group and `SUM` adds up the amounts in each group. The result has one row per payment method, so it shows how much money the restaurant received by card and how much in cash.
-
-#### Example 2 - dishes more expensive than fries
+#### Perspektywa/View 2 - Dishes in order of their price and with their availability (ORDER BY)
 
 ```sql
-SELECT NAZWA_DANIA
+CREATE VIEW perspektywa_2 AS
+SELECT NAZWA_DANIA, CENA, DOSTĘPNOŚĆ
 FROM DANIE
-WHERE CENA > (SELECT CENA
-              FROM DANIE
-              WHERE ID_DANIA = 5);
+ORDER BY CENA ASC;
 ```
 
-The inner query returns the price of fries (dish with ID 5), and the outer query returns all dishes with a higher price. The subquery doesn't depend on the outer query, so it is calculated only once.
+#### Perspektywa/View 3 - Tables (number and id), their reservations (with number of people), and the amount paid by cash/card (JOIN)
 
+```sql
+CREATE OR REPLACE VIEW perspektywa_3 AS
+SELECT p.KWOTA, p.METODA_PŁATNOŚCI,r.status,r.id_klienta, re.ilość_osób,re.stoliki_id_stolika as id_stolika, s.NUMER_STOLIKA
+FROM PłATNOŚCI p
+JOIN RACHUNKI r
+ON(p.DATA_PŁATNOŚCI = r.DATA_ZAMÓWIENIA)
+    JOIN REZERWACJE re
+ON(p.DATA_PŁATNOŚCI = re.DATA_REZERWACJI)
+    JOIN STOLIKI s
+ON(re.STOLIKI_ID_STOLIKA = s.ID_STOLIKA);
+```
+#### Perspektywa/View 4 - Dishes that are more expensive then the price of dish with ID = 5 (subquery)
+
+```sql
+CREATE VIEW perspektywa_4 AS
+SELECT NAZWA_DANIA
+FROM DANIE
+WHERE CENA >(SELECT CENA
+            FROM DANIE
+            WHERE ID_DANIA = 5);
+```
+#### Perspektywa/View 5 - Dishes that are more expensive then average price of the dishes (subquery, AVG)
+
+```sql
+CREATE VIEW perspektywa_5 AS
+SELECT NAZWA_DANIA
+FROM DANIE
+WHERE CENA >(SELECT AVG(CENA)
+            FROM DANIE);
+```
+#### Perspektywa/View 6 - Customers who ordered before 2024/12/31, and their receipt ID. Date presented in specific format (TO_CHAR, TO_DATE)
+
+```sql
+CREATE VIEW perspektywa_6 AS
+SELECT ID_RACHUNKU, ID_KLIENTA, STATUS, TO_CHAR(DATA_ZAMÓWIENIA, 'YYYY/Mon/DD') AS DATA
+FROM RACHUNKI
+WHERE DATA_ZAMÓWIENIA < TO_DATE('2024/12/31', 'YYYY/MM/DD');
+```
+#### Perspektywa/View 7 - Highest, lowest, average prices of dishes and their sum (MAX, MIN, AVG, SUM)
+
+```sql
+CREATE OR REPLACE VIEW perspektywa_7 AS
+SELECT MAX(CENA) AS NAJDROZSZE, MIN(CENA) AS NAJTANSZE, AVG(CENA) AS SREDNIA, SUM(cena) AS SUMA_CEN_DAN
+FROM DANIE;
+```
+
+#### Perspektywa/View 8 - Customers' phone numbers. If the number is missing it is replaced with 0 (NVL)
+
+```sql
+CREATE VIEW perspektywa_8 AS
+SELECT NVL(TELEFON, 0) AS NUMER_LUB_ZERO
+FROM KLIENCI;
+```
+#### Perspektywa/View 9 - Status of reservations written in CAPS LOCK (UPPER)
+
+```sql
+CREATE OR REPLACE VIEW perspektywa_9 AS
+SELECT UPPER(STATUS) AS CAPS
+FROM REZERWACJE;
+```
+#### Perspektywa/View 10 - Average payment amount (ROUND, AVG)
+
+```sql
+CREATE VIEW perspektywa_10 AS
+SELECT ROUND(AVG(KWOTA), 2) AS ŚREDNIA_PŁATNOŚĆ
+FROM PŁATNOŚCI;
+```
 ## Project limitations
 
 This was my first database project. Looking at it today, these are the things I would design differently:
