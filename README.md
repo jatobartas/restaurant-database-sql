@@ -106,7 +106,58 @@ The SQL code is split into separate files that have to be run in a good order. T
 
 All data is fictional, including names, phone numbers and PESEL numbers.
 
-### 3. Use cases
+### 3. Inserting the data into the tables
+The second file 02_data.sql presents filling the data into the tables. Two tables required sequences so at the beginning of the file they were created. In some cases a change of data type was required so it was also done. This section will show how do squences work and how 2 example tables where filled with data.
+
+#### Sequences
+```sql
+CREATE SEQUENCE id_samochodu_seq
+INCREMENT BY 1
+START WITH 1
+MAXVALUE 50
+NOCACHE
+NOCYCLE;
+
+ALTER TABLE DOSTAWCY
+ADD id_samochodu NUMERIC(2);
+
+CREATE SEQUENCE numer_koszulki_seq
+INCREMENT BY 1
+START WITH 22
+MAXVALUE 50
+NOCACHE
+NOCYCLE;
+
+ALTER TABLE PRACOWNICY
+ADD numer_koszulki_pilkarskiej NUMERIC(2);
+```
+- A sequence is an object in SQL which gives a new number every time `NEXTVAL` is called, so the numbers don't have to be typed by hand.
+The first one gives the car a sequence called `id_samochodu_seq`.
+- `INCREMENT BY 1` adds 1, every time `NEXTVAL` is called
+- The numbers start from 1 stated by `START WITH 1`
+- `MAXVALUE 50` ensures that the maximum number is 50 and `NOCYCLE` means that after reaching 50 the numbers won't be repeated and there's gonna be an error.
+- `NOCACHE` means that Oracle doesn't prepare numbers in memory in advance.
+
+#### Filling the data (2 examples of table suppliers)
+
+```sql
+INSERT INTO DOSTAWCY(ID_DOSTAWCY, IMIĘ, NAZWISKO, TELEFON, NUMER_REJESTRACYJNY_SAMOCHODU, KIEROWNIK_ID_KIEROWNIKA, id_samochodu)
+VALUES(1, 'JANUSZ', 'MAŁYSZ', 555555555, 'PO10001', 1, id_samochodu_seq.NEXTVAL);
+
+INSERT INTO DOSTAWCY(ID_DOSTAWCY, IMIĘ, NAZWISKO, TELEFON, NUMER_REJESTRACYJNY_SAMOCHODU, KIEROWNIK_ID_KIEROWNIKA, id_samochodu)
+VALUES(6, 'HENRYK', 'JADŁOMISTRZ', 987654321, 'PO87654', 1, id_samochodu_seq.NEXTVAL);
+```
+Every supplier is inserted to the table with `INSERT`. Instead of typing by hand the id of the car - the sequence is used. The first supplier gets 1, the next one 2, so on and so forth. The 1 just before the sequence in the code is the number of the manager which is the foreign key so manager had to be inserted before the suppliers.
+
+The rest of the data are filled with the same format
+
+```sql
+INSERT INTO SKŁADNIKI(ID_SKŁADNIKA, NAZWA, GRAMATURA, DOSTAWCY_ID_DOSTAWCY, DANIE_ID_DANIA)
+VALUES(15, 'POMIDOR', 3, 1, 2);
+```
+Then the changes are saved with `COMMIT` and therefore cannot be discarded with `ROLLBACK` (which discards uncommitted work and returns the database to its previous state).
+
+### 4. Use cases
 Every use case is saved as a view - a stored query that can be used like a table, so the result can be displayed with a simple `SELECT` without rewriting the whole query. The views were written to cover the SQL techniques required in the course: grouping, sorting, joins, subqueries and single-row and group functions.
 
 <div align="center">
