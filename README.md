@@ -67,12 +67,6 @@ The logical model shows entities, their attributes and the relationships between
   <img src="diagrams/erd_relational.png" alt="Relational model" width="800">
 </p>
 
-The relational model is generated from the logical model. It shows the actual tables with data types and keys:
-- `P` – primary key,
-- `F` – foreign key,
-- `PF` – column that is both part of the primary key and a foreign key,
-- `*` – `NOT NULL` column.
-
 #### Relationships
 The table below explains all 10 relationships from the diagrams - what type they are (1:1, 1:N, N:1 or N:M) and why they were designed this way.
 
