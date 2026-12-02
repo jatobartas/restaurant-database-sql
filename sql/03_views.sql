@@ -12,15 +12,14 @@ ORDER BY CENA ASC;
 
 --3 przypadek użycia bazy danych -----> Łączenie 3 tabel
 CREATE OR REPLACE VIEW perspektywa_3 AS
-SELECT p.KWOTA, p.METODA_PŁATNOŚCI,r.status,r.id_klienta, re.ilość_osób,re.stoliki_id_stolika as id_stolika, s.NUMER_STOLIKA
-FROM PłATNOŚCI p
+SELECT p.KWOTA, p.METODA_PŁATNOŚCI, r.STATUS, r.ID_KLIENTA, re.ILOŚĆ_OSÓB, s.ID_STOLIKA, s.NUMER_STOLIKA
+FROM PŁATNOŚCI p
 JOIN RACHUNKI r
-ON(p.DATA_PŁATNOŚCI = r.DATA_ZAMÓWIENIA)
-    JOIN REZERWACJE re
-ON(p.DATA_PŁATNOŚCI = re.DATA_REZERWACJI)
-    JOIN STOLIKI s
-ON(re.STOLIKI_ID_STOLIKA = s.ID_STOLIKA);
-
+  ON (p.RACHUNKI_ID_RACHUNKU = r.ID_RACHUNKU)
+JOIN STOLIKI s
+  ON (s.RACHUNKI_ID_RACHUNKU = r.ID_RACHUNKU)
+JOIN REZERWACJE re
+    ON (re.STOLIKI_ID_STOLIKA = s.ID_STOLIKA);
 
 --4 przypadek użycia bazy danych------------------------------------------------
 ---Nieskorelowane
